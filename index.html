@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Controle de ponto</title>
+<style>body{margin:0;background:#0c0c0d;color:#8b8b93;font:16px system-ui;padding:24px}</style></head><body><p id="s">Carregando.</p>
+<script>
+/* Endereço: index.html#p=CHAVE&aba=ABA. Chave depois de #: não enviada ao servidor da página. */
+(() => {
+  const URL_APP = 'https://script.google.com/macros/s/AKfycbyKB2oLG5smwu4z7BIab-t4QlvJ00CMZSfcjkCaHihRzftgLBMSRrN3OERH87QSGvla3Q/exec?painel=1';
+  const CHAVE = '', q = new URLSearchParams(location.hash.slice(1)), p = q.get('p') || CHAVE;
+  const pedir = async c => {
+    const r = await fetch(URL_APP, { method: 'POST', credentials: 'omit', body: JSON.stringify(Object.assign({ p }, c)) });
+    const j = await r.json();
+    if (j.erro) throw new Error(j.erro);
+    return j.ok;
+  };
+  const run = (ok, nao) => ({
+    withSuccessHandler: f => run(f, nao), withFailureHandler: f => run(ok, f),
+    acaoPainel: (chave, acao, valor) => { pedir({ acao, valor }).then(ok, nao); }
+  });
+  window.google = { script: { run: run(() => {}, () => {}) } };
+  pedir({ acao: 'abrir', aba: q.get('aba') || '' }).then(h => {
+    document.open();
+    document.write(h.replace('<head>', '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Controle de ponto</title>'));
+    document.close();
+  }).catch(e => { document.getElementById('s').textContent = 'Falha ao carregar: ' + e.message; });
+})();
+</script></body></html>
